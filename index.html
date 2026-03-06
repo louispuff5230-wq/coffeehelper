@@ -80,9 +80,10 @@ background:#888;
 <div id="methodSelect">
 <h2>選擇手沖方式</h2>
 
-<button onclick="chooseMethod('three')">三刀流</button>
-<button onclick="chooseMethod('one')">一刀流</button>
-<button onclick="chooseMethod('fourSix')">四六法</button>
+<button onclick="chooseMethod('three')">三刀流（悶蒸+兩段注水）</button>
+<button onclick="chooseMethod('fourSix')">粕谷哲四六法</button>
+<button onclick="chooseMethod('one')">一刀流（無悶蒸）</button>
+<button onclick="chooseMethod('two')">一刀流（有悶蒸）</button>
 
 </div>
 
@@ -134,9 +135,10 @@ document.getElementById("methodSelect").classList.add("hidden");
 document.getElementById("calculator").classList.remove("hidden");
 
 let title={
-three:"三段式甜感",
-one:"一刀流",
-fourSix:"四六法"
+three:"三刀流（悶蒸+兩段注水）",
+fourSix:"粕谷哲四六法",
+one:"一刀流（無悶蒸）",
+two:"一刀流（有悶蒸）"
 }
 
 document.getElementById("methodTitle").innerText=title[m];
@@ -211,6 +213,24 @@ html=`
 手法建議：<br>
 保持穩定細水柱，小圈均勻繞注。<br>
 避免停頓，維持粉床平整。
+`;
+
+}
+
+/* 一刀流（有悶蒸） */
+
+const bloom=coffee*2;
+
+if(method==="two"){
+
+html=`
+悶蒸：${bloom.toFixed(1)} ml<br>
+靜置30秒<br><br>
+
+持續注水直到：${totalWater.toFixed(1)} ml<br><br>
+
+手法：<br>
+保持穩定水柱，小圈均勻繞注。
 `;
 
 }
