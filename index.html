@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>手沖咖啡助手</title>
+
+<style>
+body{
+font-family:Arial;
+background:#f4f1ea;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.card{
+background:white;
+padding:24px;
+border-radius:12px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+width:90%;
+max-width:420px;
+max-height:95vh;
+overflow:auto;
+}
+
+h2{
+text-align:center;
+margin-bottom:20px;
+}
+
+button{
+width:100%;
+padding:12px;
+margin:8px 0;
+font-size:16px;
+border:none;
+border-radius:6px;
+background:#6b4f3b;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#5a3f2e;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin:10px 0;
+font-size:16px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+.result{
+margin-top:20px;
+line-height:1.8;
+font-size:14px;
+}
+
+.hidden{
+display:none;
+}
+
+.back{
+background:#888;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<div id="methodSelect">
+<h2>選擇手沖方式</h2>
+
+<button onclick="chooseMethod('three')">三段式甜感</button>
+<button onclick="chooseMethod('one')">一刀流</button>
+<button onclick="chooseMethod('fourSix')">四六法</button>
+
+</div>
+
+
+<div id="calculator" class="hidden">
+
+<h2 id="methodTitle"></h2>
+
+<label>咖啡粉（克）</label>
+<input type="number" id="coffee" placeholder="例如 20">
+
+<div id="fourSixOptions" class="hidden">
+
+<label>酸甜方向</label>
+<select id="taste">
+<option value="acid">偏酸</option>
+<option value="balance">平衡</option>
+<option value="sweet">偏甜</option>
+</select>
+
+<label>厚薄方向</label>
+<select id="body">
+<option value="light">清爽</option>
+<option value="normal">標準</option>
+<option value="heavy">厚重</option>
+</select>
+
+</div>
+
+<button onclick="calculate()">計算沖煮</button>
+
+<button class="back" onclick="goBack()">返回選擇</button>
+
+<div class="result" id="result"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let method="";
+
+function chooseMethod(m){
+
+method=m;
+
+document.getElementById("methodSelect").classList.add("hidden");
+document.getElementById("calculator").classList.remove("hidden");
+
+let title={
+three:"三段式甜感",
+one:"一刀流",
+fourSix:"四六法"
+}
+
+document.getElementById("methodTitle").innerText=title[m];
+
+if(m==="fourSix"){
+document.getElementById("fourSixOptions").classList.remove("hidden");
+}else{
+document.getElementById("fourSixOptions").classList.add("hidden");
+}
+
+}
+
+
+function goBack(){
+
+document.getElementById("calculator").classList.add("hidden");
+document.getElementById("methodSelect").classList.remove("hidden");
+
+document.getElementById("result").innerHTML="";
+}
+
+
+
+function calculate(){
+
+const coffee=parseFloat(document.getElementById("coffee").value);
+
+if(isNaN(coffee)||coffee<=0){
+document.getElementById("result").innerHTML="請輸入有效咖啡粉量";
+return;
+}
+
+const totalWater=coffee*15;
+
+let html="";
+
+
+
+/* 三段式 */
+
+if(method==="three"){
+
+const bloom=coffee*2;
+const remain=totalWater-bloom;
+const first=bloom+remain/2;
+
+html=`
+悶蒸結束：${bloom.toFixed(1)} ml<br>
+手法：中心小圈注水，靜置30秒。<br><br>
+
+第一段結束：${first.toFixed(1)} ml<br>
+手法：中速小圈繞注，保持粉床平整。<br><br>
+
+第二段結束：${totalWater.toFixed(1)} ml<br>
+手法：放慢水流溫柔收尾。
+`;
+
+}
+
+
+
+/* 一刀流（無悶蒸） */
+
+if(method==="one"){
+
+html=`
+目標總水量：${totalWater.toFixed(1)} ml<br><br>
+
+注水方式：<br>
+從 0 ml 直接連續注水到 ${totalWater.toFixed(1)} ml<br><br>
+
+手法建議：<br>
+保持穩定細水柱，小圈均勻繞注。<br>
+避免停頓，維持粉床平整。
+`;
+
+}
+
+
+
+/* 四六法 */
+
+if(method==="fourSix"){
+
+const taste=document.getElementById("taste").value;
+const body=document.getElementById("body").value;
+
+const first40=totalWater*0.4;
+const last60=totalWater*0.6;
+
+let first;
+let second;
+
+if(taste==="acid"){
+first=first40*0.6;
+second=first40*0.4;
+}
+
+if(taste==="balance"){
+first=first40*0.5;
+second=first40*0.5;
+}
+
+if(taste==="sweet"){
+first=first40*0.4;
+second=first40*0.6;
+}
+
+let pours=[];
+
+if(body==="light"){
+
+pours=[
+first,
+first+second,
+first+second+last60/2,
+totalWater
+];
+
+}
+
+if(body==="normal"){
+
+pours=[
+first,
+first+second,
+first+second+last60/3,
+first+second+last60*2/3,
+totalWater
+];
+
+}
+
+if(body==="heavy"){
+
+pours=[
+first,
+first+second,
+first+second+last60/4,
+first+second+last60/2,
+first+second+last60*3/4,
+totalWater
+];
+
+}
+
+pours.forEach((p,i)=>{
+html+=`第${i+1}注：${p.toFixed(1)} ml<br>`;
+});
+
+html+=`
+<br>
+手法：<br>
+每段間隔約45秒，小圈穩定注水。
+`;
+
+}
+
+document.getElementById("result").innerHTML=html;
+
+}
+
+</script>
+
+</body>
+</html>
